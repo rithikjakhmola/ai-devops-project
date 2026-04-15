@@ -1,0 +1,34 @@
+name: Build and Push AI Model Image
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          pip install bentoml scikit-learn pandas numpy
+
+      - name: Train Model & Build Bento
+        run: |
+          python train.py
+          bentoml build
+
+      - name: Containerize with BentoML
+        run: |
+          # BentoML automatically generates the Dockerfile and builds the image
+          bentoml containerize iris_classifier_service:latest -t my-docker-username/iris-classifier:latest
+          
+      # Note: In a real scenario, you would add a step here to log into DockerHub 
+      # and push the image: `docker push my-docker-username/iris-classifier:latest`

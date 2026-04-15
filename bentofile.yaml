@@ -1,0 +1,11 @@
+service: "service:svc"
+labels:
+  owner: ai-devops-team
+  project: iris-classifier
+include:
+  - "*.py"
+python:
+  packages:
+    - scikit-learn
+    - pandas
+    - numpy
